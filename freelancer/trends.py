@@ -45,7 +45,7 @@ class TrendReport:
 
 
 def _queries(engagement: Engagement) -> list[str]:
-    niche = engagement.company or "brand"
+    niche = (engagement.brand_brief or engagement.company or "brand").strip().split("\n")[0][:90]
     platforms = ", ".join(engagement.platforms) or "Instagram, LinkedIn, TikTok"
     year = datetime.now().year
     return [

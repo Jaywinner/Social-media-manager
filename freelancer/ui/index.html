@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b0b16" />
+  <title>Freelance Agent — your social media manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="aurora" aria-hidden="true">
+    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+  </div>
+
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">✦</div>
+        <div>
+          <div class="brand-name">Freelance<span>Agent</span></div>
+          <div class="brand-sub">social media manager</div>
+        </div>
+      </div>
+
+      <nav class="nav" id="nav">
+        <a class="nav-item" data-action="navigate" data-page="home"><span class="nav-ico">🏠</span>Home</a>
+        <a class="nav-item" data-action="navigate" data-page="accounts"><span class="nav-ico">🔗</span>Accounts</a>
+        <a class="nav-item" data-action="navigate" data-page="studio"><span class="nav-ico">🎨</span>Studio</a>
+        <a class="nav-item" data-action="navigate" data-page="jobs"><span class="nav-ico">💼</span>Jobs</a>
+        <a class="nav-item" data-action="navigate" data-page="inbox"><span class="nav-ico">📥</span>Inbox</a>
+        <a class="nav-item" data-action="navigate" data-page="clients"><span class="nav-ico">🧑‍💼</span>Clients</a>
+        <a class="nav-item" data-action="navigate" data-page="tasks"><span class="nav-ico">✅</span>Tasks<span class="nav-badge" id="nav-task-badge" hidden>0</span></a>
+        <a class="nav-item" data-action="navigate" data-page="profile"><span class="nav-ico">👤</span>Profile</a>
+        <a class="nav-item" data-action="navigate" data-page="settings"><span class="nav-ico">⚙️</span>Settings</a>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="status-dot" id="llm-dot"></div>
+        <div>
+          <div class="foot-title" id="llm-label">Checking model…</div>
+          <div class="foot-sub" id="foot-sub">live mode</div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn only-mobile" data-action="toggle-nav" aria-label="Menu">☰</button>
+          <div>
+            <div class="eyebrow" id="page-eyebrow">Control room</div>
+            <h1 class="page-title" id="page-title">Home</h1>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="pill" id="pill-accounts">0 accounts</div>
+          <div class="pill" id="pill-tasks">0 tasks</div>
+          <button class="btn btn-primary" data-action="run-workflow" data-workflow="daily">
+            <span class="spark">✦</span> Run daily routine
+          </button>
+        </div>
+      </header>
+
+      <div id="onboarding"></div>
+      <div id="view" class="view">
+        <div class="skeleton-grid">
+          <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <div id="modal-root"></div>
+  <canvas id="confetti" class="confetti" aria-hidden="true"></canvas>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

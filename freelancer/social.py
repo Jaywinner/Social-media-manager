@@ -50,9 +50,10 @@ text like "[insert]".
 @dataclass
 class PostResult:
     ok: bool
-    status: str  # posted | dry_run | failed
+    status: str  # posted | dry_run | manual | failed
     url: str = ""
     error: str = ""
+    screenshot: str = ""
 
 
 class Poster(Protocol):
@@ -67,60 +68,28 @@ class DryRunPoster:
 
 
 class PlaywrightPoster:
-    """Best-effort browser automation using a saved, human-authenticated session."""
+    """Real publishing via the human's saved browser session."""
 
-    def __init__(self, settings: Settings):
+    def __init__(self, settings: Settings, *, dry_run: bool = False):
         self.settings = settings
+        self.dry_run = dry_run
 
     def publish(self, account: SocialAccount, item: ContentItem) -> PostResult:
-        try:
-            from playwright.sync_api import sync_playwright
-        except Exception:
-            return PostResult(ok=False, status="failed", error="playwright is not installed")
+        from .publishers import BrowserPublisher
 
-        state = account.storage_state_path
-        if not state or not Path(state).exists():
-            return PostResult(ok=False, status="failed", error="no saved login state for this account")
-
-        cfg = self.settings.social_platforms.get(account.platform, {})
-        selectors = cfg.get("selectors") or {}
-        compose_url = cfg.get("compose_url") or cfg.get("home")
-        caption_sel = selectors.get("caption")
-        post_sel = selectors.get("post_button")
-        if not (compose_url and caption_sel and post_sel):
-            return PostResult(
-                ok=False,
-                status="failed",
-                error=f"no posting selectors configured for {account.platform}",
-            )
-
-        caption = item.caption
-        if item.hashtags:
-            caption += "\n\n" + " ".join(f"#{h.lstrip('#')}" for h in item.hashtags)
-
-        try:
-            with sync_playwright() as p:
-                browser = p.chromium.launch(headless=self.settings.social_headless)
-                context = browser.new_context(storage_state=state)
-                page = context.new_page()
-                page.goto(compose_url, wait_until="domcontentloaded", timeout=60_000)
-                page.wait_for_timeout(1500)
-                page.fill(caption_sel, caption)
-                if item.media_hint and Path(item.media_hint).exists() and selectors.get("media_input"):
-                    page.set_input_files(selectors["media_input"], item.media_hint)
-                    page.wait_for_timeout(3000)
-                page.click(post_sel)
-                page.wait_for_timeout(4000)
-                url = page.url
-                context.storage_state(path=state)  # refresh cookies
-                browser.close()
-                return PostResult(ok=True, status="posted", url=url)
-        except Exception as exc:  # pragma: no cover - network/browser path
-            return PostResult(ok=False, status="failed", error=str(exc))
+        result = BrowserPublisher(self.settings, dry_run=self.dry_run).publish(account, item)
+        return PostResult(
+            ok=result.ok, status=result.status, url=result.url,
+            error=result.error, screenshot=result.screenshot,
+        )
 
 
-def build_poster(settings: Settings) -> Poster:
-    return PlaywrightPoster(settings) if settings.auto_post else DryRunPoster()
+def build_poster(settings: Settings, mode: str = "auto") -> Poster:
+    if mode == "dry_run":
+        return DryRunPoster()
+    if mode == "real":
+        return PlaywrightPoster(settings, dry_run=False)
+    return PlaywrightPoster(settings, dry_run=False) if settings.auto_post else DryRunPoster()
 
 
 # ---------------------------------------------------------------------------
@@ -295,8 +264,8 @@ def publish_plan(
                     title=f"Log in to {item.platform} for {engagement.company}",
                     detail=(
                         f"Connect the {item.platform} account so the agent can publish. "
-                        "Log in yourself, export the Playwright storage_state JSON, and attach it "
-                        f"with: freelancer social connect {engagement.id} --platform {item.platform} --state PATH"
+                        "Open the dashboard → Accounts → Connect, log in yourself in the live "
+                        "browser, and the session is captured automatically."
                     ),
                     payload={"engagement_id": engagement.id, "platform": item.platform},
                     related_type="engagement",
@@ -312,6 +281,7 @@ def publish_plan(
             url=result.url,
             posted_at=utcnow() if result.ok else "",
             error=result.error,
+            screenshot=getattr(result, "screenshot", ""),
         )
         repo.add_post_log(log)
         logs.append(log)

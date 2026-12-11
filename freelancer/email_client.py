@@ -209,6 +209,6 @@ class ImapSmtpEmailClient:
 
 
 def build_email_client(settings: Settings) -> EmailClient:
-    if (settings.email_delivery or "file").lower() == "smtp":
+    if (settings.email_delivery or "file").lower() == "smtp" and settings.smtp_host:
         return ImapSmtpEmailClient(settings)
     return FileEmailClient(settings)

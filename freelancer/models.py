@@ -78,6 +78,7 @@ class HumanTaskKind(str, Enum):
     ACCOUNT_CREATION = "account_creation"
     REVIEW = "review"
     MANUAL_APPLY = "manual_apply"
+    ADS_SETUP = "ads_setup"
     OTHER = "other"
 
 
@@ -183,10 +184,15 @@ class SocialAccount(BaseModel):
 
     platform: str
     handle: str = ""
+    display_name: str = ""
+    avatar_url: str = ""
     url: str = ""
     # Path to a Playwright storage_state JSON captured after a human login.
     storage_state_path: str = ""
     connected: bool = False
+    status: str = ""  # e.g. "session saved", "expired"
+    last_checked: str = ""
+    login_session_id: str = ""
     notes: str = ""
 
 
@@ -205,6 +211,8 @@ class Engagement(_Base):
     tone: str = ""
     start_date: str = ""
     notes: str = ""
+    # Brand kit for generated visuals: colors, fonts, logo path, handle.
+    brand: dict[str, Any] = Field(default_factory=dict)
 
     def account_for(self, platform: str) -> SocialAccount | None:
         for acct in self.accounts:
@@ -225,6 +233,9 @@ class ContentItem(BaseModel):
     caption: str = ""
     hashtags: list[str] = Field(default_factory=list)
     media_hint: str = ""
+    image_path: str = ""
+    design_path: str = ""
+    link: str = ""
     status: ContentStatus = ContentStatus.PLANNED
     post_url: str = ""
     error: str = ""
@@ -261,7 +272,8 @@ class PostLog(_Base):
     engagement_id: str
     platform: str
     content_item_id: str = ""
-    status: str = "dry_run"  # dry_run | posted | failed
+    status: str = "dry_run"  # dry_run | posted | failed | manual
     url: str = ""
     posted_at: str = ""
     error: str = ""
+    screenshot: str = ""
