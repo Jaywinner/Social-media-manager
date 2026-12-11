@@ -18,6 +18,13 @@ def test_load_persona(settings):
     assert p.experience
 
 
+def test_profile_path_prefers_live_data(settings):
+    live = settings.data_dir / "profile.yaml"
+    live.write_text("name: Live User\nheadline: Tester\n")
+    assert settings.profile_path == live
+    assert load_persona(settings.profile_path).name == "Live User"
+
+
 def test_master_cv(settings):
     p = load_persona(settings.persona_dir)
     md = render_master_cv(p)
@@ -52,3 +59,20 @@ def test_html_render():
     html = render_markdown_to_html("# Title\n\n**bold** text", title="CV")
     assert "<h1>Title</h1>" in html
     assert "<strong>bold</strong>" in html
+
+
+def test_design_handle_is_shortened_and_fits(settings):
+    from freelancer.design import BrandKit, _display_handle, save_design
+
+    assert _display_handle("https://mayaokonkwo.example.com/") == "mayaokonkwo.example.com"
+    assert _display_handle("@maya") == "@maya"
+    meta = save_design(
+        settings,
+        headline="Test headline",
+        brand=BrandKit(handle="https://mayaokonkwo.example.com/"),
+        template="carousel",
+        size="square",
+        slide=(1, 3),
+    )
+    assert meta["width"] == 1080
+    assert meta["path"]

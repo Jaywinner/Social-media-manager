@@ -303,6 +303,9 @@ a real LinkedIn login session, the noVNC stream, and the auth layer.
   route except `/healthz`; the VNC WebSocket uses a short-lived token.
 - Saved social sessions are bearer tokens. They live in `data/sessions/` with
   `0600` permissions. Do not commit `data/`, `.env`, or `config.yaml`.
+- Your profile is saved to `data/profile.yaml`, not the repo. The repo ships a
+  sample profile; replace it in the UI. On Render, `data/` is the persistent
+  disk, so your profile and sessions survive redeploys.
 - The dashboard can act as you on connected platforms. Run it on a trusted host,
   use HTTPS (Render provides it), and disconnect accounts you no longer need.
 - The agent never asks for or stores social passwords. It never creates accounts

@@ -36,10 +36,52 @@ def extract_recipient(text: str) -> str:
     return match.group(0) if match else ""
 
 
+_GREETING_RE = re.compile(r"^(hi|hello|hey|dear)\b[^\n]*\n+", re.I)
+_SIGNOFF_RE = re.compile(r"^(best|kind|warm|regards|sincerely|thanks|cheers)\b", re.I)
+_RULE_RE = re.compile(r"\n+-{3,}[ \t]*\n.*$", re.S)
+# A whole paragraph the model wrapped in parentheses/italics, e.g.
+# "*(150 words, three paragraphs. Every number comes from the CV.)*"
+_COMMENTARY_PARA_RE = re.compile(r"^[*_]{0,2}\(.*\)[*_]{0,2}$", re.S)
+
+
+def _is_signoff(line: str) -> bool:
+    stripped = line.strip()
+    return bool(_SIGNOFF_RE.match(stripped)) and len(stripped.split()) <= 4
+
+
+def _is_closing(line: str, persona_name: str) -> bool:
+    stripped = line.strip()
+    return _is_signoff(stripped) or (persona_name and stripped.casefold() == persona_name.casefold())
+
+
+def _cover_paragraphs(cover_letter: str, persona_name: str = "") -> str:
+    """Strip the greeting, sign-off and any trailing commentary from a letter.
+
+    The letter is generated as a standalone document (greeting + signature) and
+    the model sometimes appends a note after a ``---`` rule; the email body adds
+    its own header and footer, so only the paragraphs belong in the body.
+    """
+    text = _RULE_RE.sub("", cover_letter or "").strip()
+    text = _GREETING_RE.sub("", text)
+    paragraphs = [p.strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
+    while paragraphs and _COMMENTARY_PARA_RE.match(paragraphs[-1]):
+        paragraphs.pop()
+    while paragraphs:
+        lines = [ln.strip() for ln in paragraphs[-1].splitlines() if ln.strip()]
+        if len(lines) > 4 or not lines or not _is_closing(lines[0], persona_name):
+            break
+        remaining = [ln for ln in lines if not _is_closing(ln, persona_name)]
+        if remaining:
+            paragraphs[-1] = "\n".join(remaining)
+            break
+        paragraphs.pop()
+    return "\n\n".join(paragraphs).strip()
+
+
 def _email_body(persona_name: str, cover_letter: str, job: Job, persona_links: str) -> str:
     return (
         f"Hi {job.company or 'there'},\n\n"
-        f"{cover_letter}\n\n"
+        f"{_cover_paragraphs(cover_letter, persona_name)}\n\n"
         f"Best regards,\n{persona_name}\n{persona_links}\n"
     ).strip()
 
@@ -47,7 +89,7 @@ def _email_body(persona_name: str, cover_letter: str, job: Job, persona_links: s
 def prepare_application(settings: Settings, llm: LLMClient, job: Job) -> Application:
     """Build a tailored CV + cover letter and return a DRAFT application."""
     settings.ensure_dirs()
-    persona = load_persona(settings.persona_dir)
+    persona = load_persona(settings.profile_path)
     base_cv = load_base_cv(settings.persona_dir)
     voice = load_voice(settings.persona_dir)
 

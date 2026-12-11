@@ -29,7 +29,7 @@ from .models import (
     JobStatus,
 )
 from .persona import load_persona, render_master_cv
-from .search import DemoJobProvider, FileJobProvider, TavilyJobProvider, search_and_ingest
+from .search import DemoJobProvider, FileJobProvider, RemoteJobProvider, TavilyJobProvider, search_and_ingest
 from .services import Services
 from .social import (
     build_poster,
@@ -116,13 +116,13 @@ def cmd_config(args, svc: Services) -> int:
 
 
 def cmd_persona_show(args, svc: Services) -> int:
-    persona = load_persona(svc.settings.persona_dir)
+    persona = load_persona(svc.settings.profile_path)
     _emit(persona.model_dump())
     return 0
 
 
 def cmd_persona_cv(args, svc: Services) -> int:
-    persona = load_persona(svc.settings.persona_dir)
+    persona = load_persona(svc.settings.profile_path)
     print(render_master_cv(persona))
     return 0
 
@@ -135,6 +135,8 @@ def _make_provider(settings: Settings, name: str, svc: Services):
         return FileJobProvider(path) if path.exists() else DemoJobProvider()
     if name == "tavily" and settings.tavily_api_key:
         return TavilyJobProvider(settings.tavily_api_key, svc.llm)
+    if name == "remote":
+        return RemoteJobProvider()
     return DemoJobProvider()
 
 
@@ -609,7 +611,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--query", action="append", help="Query (repeatable).")
     p.add_argument("--location", default="")
     p.add_argument("--limit", type=int, default=20)
-    p.add_argument("--provider", choices=["tavily", "file", "demo"])
+    p.add_argument("--provider", choices=["remote", "tavily", "file", "demo"])
     add_json(p)
     p.set_defaults(func=cmd_jobs_search)
     p = jsub.add_parser("list", help="List stored jobs.")

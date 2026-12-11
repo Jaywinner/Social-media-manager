@@ -57,7 +57,7 @@ class AgentRunResult:
 
 
 def build_persona_text(settings: Settings) -> str:
-    persona = load_persona(settings.persona_dir)
+    persona = load_persona(settings.profile_path)
     profile = (
         f"Name: {persona.name}\nHeadline: {persona.headline}\nLocation: {persona.location}\n"
         f"Skills: {', '.join(persona.skills)}\nServices: {', '.join(persona.services)}\n"

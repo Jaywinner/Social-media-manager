@@ -35,6 +35,11 @@ def content_hash(*parts: str) -> str:
     return hashlib.sha256(normalized.encode("utf-8")).hexdigest()[:24]
 
 
+def canonical_url(url: str) -> str:
+    """Drop query/fragment and trailing slash so tracking params do not change identity."""
+    return re.sub(r"[?#].*$", "", (url or "").strip()).rstrip("/")
+
+
 class _Base(BaseModel):
     model_config = ConfigDict(extra="ignore", use_enum_values=True)
 
@@ -136,7 +141,9 @@ class Job(_Base):
 
     def ensure_hash(self) -> str:
         if not self.hash:
-            self.hash = content_hash(self.company, self.title, self.url or self.location)
+            self.hash = content_hash(
+                self.company, self.title, canonical_url(self.url) or self.location
+            )
         return self.hash
 
 

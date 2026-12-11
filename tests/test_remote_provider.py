@@ -122,3 +122,24 @@ def test_relevance_uses_title_not_description():
     )
     assert provider._relevant(good) is True
     assert provider._relevant(bad) is False
+
+
+def test_relevance_rejects_generic_marketing_titles():
+    provider = RemoteJobProvider()
+    for title in (
+        "Marketing Demand Generation Manager, Europe",
+        "Field Marketing Associate",
+        "Head of Design Growth",
+        "Sales and Marketing Manager",
+        "Brand Agent (m/w/d)",
+    ):
+        job = provider._from_remotive({"title": title, "description": "x"})
+        assert provider._relevant(job) is False, title
+    for title in (
+        "Social Media Manager (m/w/d)",
+        "Community Manager - Gaming",
+        "Content Strategist",
+        "Affiliate Influencer Marketing Manager*in",
+    ):
+        job = provider._from_remotive({"title": title, "description": "x"})
+        assert provider._relevant(job) is True, title

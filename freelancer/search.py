@@ -17,7 +17,7 @@ import httpx
 
 from .config import Settings
 from .llm import LLMClient
-from .models import Job, content_hash
+from .models import Job
 from .storage import Repository
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
@@ -35,10 +35,12 @@ def _strip_html(text: str) -> str:
     return re.sub(r"\s+", " ", unescape(text)).strip()
 
 
+# Titles this role actually does. Broad marketing terms ("marketing", "growth",
+# "demand generation") used to match too, which flooded the queue with
+# non-social roles from the general job boards.
 TITLE_KEYWORDS = (
-    "social media", "content", "community", "copywriter", "copywriting",
-    "creator", "influencer", "communications", "marketing", "brand",
-    "growth", "digital", "campaign", "seo",
+    "social media", "social", "content", "community", "copywriter",
+    "copywriting", "creator", "influencer", "communications",
 )
 
 
@@ -417,6 +419,6 @@ def search_and_ingest(
     # Also de-dupe within the batch before hitting the database.
     uniq: dict[str, Job] = {}
     for job in found:
-        uniq.setdefault(content_hash(job.company, job.title, job.url or job.location), job)
+        uniq.setdefault(job.ensure_hash(), job)
     added = ingest_jobs(repo, list(uniq.values()))
     return added, len(uniq)

@@ -166,6 +166,12 @@ class Settings:
         return self.data_dir / "freelancer.db"
 
     @property
+    def profile_path(self) -> Path:
+        """Live profile in the data dir; the repo copy is only a sample fallback."""
+        live = self.data_dir / "profile.yaml"
+        return live if live.exists() else self.persona_dir / "profile.yaml"
+
+    @property
     def generated_dir(self) -> Path:
         return self.data_dir / "generated"
 

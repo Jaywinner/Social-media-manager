@@ -123,13 +123,13 @@ if BASE.cors_origins:
 # ---------------------------------------------------------------------------
 def _profile_dict(settings: Settings) -> dict[str, Any]:
     try:
-        return load_persona(settings.persona_dir).model_dump(mode="json")
+        return load_persona(settings.profile_path).model_dump(mode="json")
     except Exception:
         return {}
 
 
 def _profile_raw(settings: Settings) -> str:
-    path = settings.persona_dir / "profile.yaml"
+    path = settings.profile_path
     return path.read_text() if path.exists() else ""
 
 
@@ -625,7 +625,9 @@ def api_jobs_search(payload: dict[str, Any]) -> dict[str, Any]:
         provider = build_provider(settings, svc.llm)
     except RuntimeError as exc:
         raise HTTPException(400, str(exc))
-    location = _profile_dict(settings).get("location", "") or "Remote"
+    raw_location = _profile_dict(settings).get("location", "")
+    location = "Remote" if "remote" in raw_location.lower() else raw_location.split("(")[0].strip()
+    location = location or "Remote"
     added, total = search_and_ingest(provider, svc.repo, queries, location=location)
     return {"ok": True, "added": len(added), "found": total}
 
@@ -724,8 +726,9 @@ def api_ads_brief(payload: dict[str, Any]) -> dict[str, Any]:
 @app.post("/api/profile")
 def api_profile(payload: dict[str, Any]) -> dict[str, Any]:
     settings = Settings.load()
-    path = settings.persona_dir / "profile.yaml"
-    data = yaml.safe_load(path.read_text()) if path.exists() else {}
+    path = settings.data_dir / "profile.yaml"
+    source = path if path.exists() else settings.persona_dir / "profile.yaml"
+    data = yaml.safe_load(source.read_text()) if source.exists() else {}
     data = data if isinstance(data, dict) else {}
     for key in (
         "name", "headline", "location", "timezone", "email", "phone", "website",
@@ -748,7 +751,7 @@ def api_profile_yaml(payload: dict[str, Any]) -> dict[str, Any]:
         raise HTTPException(400, f"Invalid YAML: {exc}")
     if not isinstance(parsed, dict):
         raise HTTPException(400, "Profile YAML must be a mapping.")
-    (settings.persona_dir / "profile.yaml").write_text(raw)
+    (settings.data_dir / "profile.yaml").write_text(raw)
     return {"ok": True}
 
 

@@ -112,6 +112,70 @@ def _fit(
     return font, _wrap(draw, text, font, max_width), int(min_size * 1.18)
 
 
+def _layout_block(
+    draw: ImageDraw.ImageDraw,
+    headline: str,
+    subtext: str,
+    width: int,
+    height: int,
+    *,
+    max_size: int = 104,
+    min_size: int = 36,
+    sub_max: int = 42,
+    sub_min: int = 22,
+    gap: int = 24,
+) -> tuple[Any, list[str], int, Any, list[str], int]:
+    """Fit headline + subtext into ``height``, shrinking the headline first.
+
+    Keeps the text block clear of a CTA pill drawn at a fixed position.
+    """
+    head_max = max_size
+    while True:
+        font, lines, line_h = _fit(
+            draw, headline, width, height, max_size=head_max, min_size=min_size
+        )
+        head_h = len(lines) * line_h
+        sub_font = sub_lines = None
+        sub_lh = 0
+        if subtext:
+            remaining = max(height - head_h - gap, int(sub_min * 1.18))
+            sub_font, sub_lines, sub_lh = _fit(
+                draw, subtext, width, remaining, bold=False, max_size=sub_max, min_size=sub_min
+            )
+        total = head_h + (gap + len(sub_lines) * sub_lh if sub_lines else 0)
+        if total <= height or head_max <= min_size:
+            return font, lines, line_h, sub_font, sub_lines, sub_lh
+        head_max -= 6
+
+
+def _cta_box(
+    draw: ImageDraw.ImageDraw,
+    cta: str,
+    w: int,
+    h: int,
+    margin: int,
+    scale: float,
+    *,
+    pad_x: int = 34,
+    pad_y: int = 20,
+    reserve: int = 0,
+) -> tuple[list[int], Any, str, int, int] | None:
+    if not cta:
+        return None
+    font = _font(int(34 * scale), True)
+    tw, th = _text_size(draw, cta, font)
+    bottom = h - margin - reserve
+    return [margin, bottom - th - pad_y * 2, margin + tw + pad_x * 2, bottom], font, cta, pad_x, pad_y
+
+
+def _draw_cta(draw: ImageDraw.ImageDraw, spec: tuple | None, accent: tuple[int, int, int]) -> None:
+    if not spec:
+        return
+    box, font, text, pad_x, pad_y = spec
+    draw.rounded_rectangle(box, radius=(box[3] - box[1]) // 2, fill=(*accent, 255))
+    draw.text((box[0] + pad_x, box[1] + pad_y - 4), text, font=font, fill=(20, 20, 30))
+
+
 def _gradient(size: tuple[int, int], c1: tuple[int, int, int], c2: tuple[int, int, int], angle: float = 115.0) -> Image.Image:
     """Linear gradient rendered by drawing perpendicular bands."""
     w, h = size
@@ -182,6 +246,13 @@ class BrandKit:
         )
 
 
+def _display_handle(value: str) -> str:
+    text = (value or "").strip()
+    if "://" in text:
+        text = text.split("://", 1)[1]
+    return text.rstrip("/")
+
+
 def _paste_logo(canvas: Image.Image, logo_path: str, xy: tuple[int, int], max_w: int = 150) -> None:
     if not logo_path or not Path(logo_path).exists():
         return
@@ -236,27 +307,25 @@ def render_design(
 
     if template == "story":
         top = int(h * 0.24)
+        cta_spec = _cta_box(draw, cta, w, h, margin, scale, pad_x=34, pad_y=20)
+        bottom_limit = cta_spec[0][1] - 28 if cta_spec else h - margin - 40
         if eyebrow:
             f = _font(int(30 * scale), True)
             draw.text((margin, top - 70), eyebrow.upper(), font=f, fill=accent)
-        font, lines, line_h = _fit(draw, headline, w - margin * 2, int(h * 0.34), max_size=int(110 * scale))
+        font, lines, line_h, f2, lines2, lh2 = _layout_block(
+            draw, headline, subtext, w - margin * 2, max(bottom_limit - top, 160),
+            max_size=int(110 * scale), sub_max=int(44 * scale), sub_min=24,
+        )
         y = top
         for line in lines:
             draw.text((margin, y), line, font=font, fill=text_color)
             y += line_h
-        if subtext:
-            f2, lines2, lh2 = _fit(draw, subtext, w - margin * 2, int(h * 0.2), bold=False, max_size=int(44 * scale), min_size=24)
+        if lines2:
             y += 24
             for line in lines2:
                 draw.text((margin, y), line, font=f2, fill=muted)
                 y += lh2
-        if cta:
-            f3 = _font(int(34 * scale), True)
-            tw, th = _text_size(draw, cta, f3)
-            pad_x, pad_y = 34, 20
-            box = [margin, h - margin - th - pad_y * 2, margin + tw + pad_x * 2, h - margin]
-            draw.rounded_rectangle(box, radius=(th + pad_y * 2) // 2, fill=(*accent, 255))
-            draw.text((box[0] + pad_x, box[1] + pad_y - 4), cta, font=f3, fill=(20, 20, 30))
+        _draw_cta(draw, cta_spec, accent)
     elif template == "quote":
         draw.text((margin - 10, int(h * 0.16)), "“", font=_font(int(220 * scale), True), fill=(*accent, 160))
         font, lines, line_h = _fit(draw, headline, w - margin * 2, int(h * 0.5), max_size=int(92 * scale))
@@ -271,25 +340,34 @@ def render_design(
             draw.text((margin, y + 30), subtext, font=f2, fill=muted)
         draw.rectangle([margin, y + 90, margin + 90, y + 98], fill=(*accent, 255))
     elif template == "carousel":
+        top = int(h * 0.28)
+        cta_spec = _cta_box(draw, cta, w, h, margin, scale, pad_x=34, pad_y=20, reserve=92)
+        bottom_limit = cta_spec[0][1] - 28 if cta_spec else h - margin - 92
+        if eyebrow:
+            f = _font(int(30 * scale), True)
+            draw.text((margin, top - 70), eyebrow.upper(), font=f, fill=accent)
         if slide:
             idx, total = slide
             f = _font(int(34 * scale), True)
             draw.text((margin, margin), f"{idx:02d}", font=f, fill=accent)
             draw.text((margin + 70, margin + 4), f"/ {total:02d}", font=_font(int(24 * scale), False), fill=muted)
-        font, lines, line_h = _fit(draw, headline, w - margin * 2, int(h * 0.42), max_size=int(104 * scale))
-        y = int(h * 0.28)
+        font, lines, line_h, f2, lines2, lh2 = _layout_block(
+            draw, headline, subtext, w - margin * 2, max(bottom_limit - top, 200),
+            max_size=int(104 * scale), sub_max=int(42 * scale), sub_min=22,
+        )
+        y = top
         for line in lines:
             draw.text((margin, y), line, font=font, fill=text_color)
             y += line_h
-        if subtext:
-            f2, lines2, lh2 = _fit(draw, subtext, w - margin * 2, int(h * 0.24), bold=False, max_size=int(42 * scale), min_size=22)
+        if lines2:
             y += 26
             for line in lines2:
                 draw.text((margin, y), line, font=f2, fill=muted)
                 y += lh2
+        _draw_cta(draw, cta_spec, accent)
         if slide:
             idx, total = slide
-            bar_y = h - margin
+            bar_y = h - margin - 62  # sits above the handle/dot footer row
             draw.rounded_rectangle([margin, bar_y - 8, w - margin, bar_y], radius=4, fill=(255, 255, 255, 60))
             draw.rounded_rectangle(
                 [margin, bar_y - 8, margin + int((w - margin * 2) * idx / max(total, 1)), bar_y],
@@ -310,30 +388,34 @@ def render_design(
                 y += lh2
     else:  # announcement
         y = int(h * 0.22)
+        cta_spec = _cta_box(draw, cta, w, h, margin, scale, pad_x=36, pad_y=20)
+        bottom_limit = cta_spec[0][1] - 28 if cta_spec else h - margin - 20
         if eyebrow:
             draw.text((margin, y - 56), eyebrow.upper(), font=_font(int(28 * scale), True), fill=accent)
-        font, lines, line_h = _fit(draw, headline, w - margin * 2, int(h * 0.4), max_size=int(112 * scale))
+        font, lines, line_h, f2, lines2, lh2 = _layout_block(
+            draw, headline, subtext, w - margin * 2, max(bottom_limit - y, 200),
+            max_size=int(112 * scale), sub_max=int(42 * scale), sub_min=22,
+        )
         for line in lines:
             draw.text((margin, y), line, font=font, fill=text_color)
             y += line_h
-        if subtext:
-            f2, lines2, lh2 = _fit(draw, subtext, w - margin * 2, int(h * 0.22), bold=False, max_size=int(42 * scale), min_size=22)
+        if lines2:
             y += 22
             for line in lines2:
                 draw.text((margin, y), line, font=f2, fill=muted)
                 y += lh2
-        if cta:
-            f3 = _font(int(34 * scale), True)
-            tw, th = _text_size(draw, cta, f3)
-            pad_x, pad_y = 36, 20
-            box = [margin, h - margin - th - pad_y * 2, margin + tw + pad_x * 2, h - margin]
-            draw.rounded_rectangle(box, radius=(th + pad_y * 2) // 2, fill=(*accent, 255))
-            draw.text((box[0] + pad_x, box[1] + pad_y - 4), cta, font=f3, fill=(20, 20, 30))
+        _draw_cta(draw, cta_spec, accent)
 
     if brand.handle:
-        f = _font(int(28 * scale), False)
-        tw, _ = _text_size(draw, brand.handle, f)
-        draw.text((w - margin - tw, h - margin - 34), brand.handle, font=f, fill=(*muted, 220))
+        handle = _display_handle(brand.handle)
+        size = int(28 * scale)
+        f = _font(size, False)
+        tw, _ = _text_size(draw, handle, f)
+        while tw > w - 2 * margin and size > 16:
+            size -= 2
+            f = _font(size, False)
+            tw, _ = _text_size(draw, handle, f)
+        draw.text((w - margin - tw, h - margin - 34), handle, font=f, fill=(*muted, 220))
 
     return _grain(canvas.convert("RGB"))
 

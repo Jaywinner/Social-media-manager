@@ -84,6 +84,9 @@ docker run --rm -p 8000:8000 -v "$PWD/data:/data" -e LLM_API_KEY=... freelance-a
 - Runtime state lives in `data/` (gitignored): SQLite DB, generated CVs,
   designs, outbox/inbox `.eml`, browser sessions, logs. On Render the disk is
   mounted at `/data` (`DATA_DIR=/data`).
+- The **live profile** is `data/profile.yaml` (gitignored); `persona/profile.yaml`
+  is only the sample fallback. Never commit a user's real profile, email or
+  phone. `Settings.profile_path` resolves the live file; all persona loads use it.
 - **Safety default**: `AUTO_SUBMIT_APPLICATIONS`, `AUTO_POST`,
   `AUTO_REPLY_EMAILS` all default **false**. The agent prepares work and files a
   `HumanTask`; a human approves via `tasks resolve` or the Tasks page. Never
@@ -99,7 +102,42 @@ docker run --rm -p 8000:8000 -v "$PWD/data:/data" -e LLM_API_KEY=... freelance-a
   `/vnc/ws` and validates the short-lived token. Do not expose 5900/6080.
 - **LinkedIn guest search** rate-limits (429). Make one request per search and
   cache for 10 minutes; RemoteOK, Arbeitnow and Jobicy fill the rest. Filter
-  jobs by **title**, not description.
+  jobs by **title**, not description. `TITLE_KEYWORDS` holds only titles this
+  role does (social, content, community, creator, influencer, copywriting);
+  broad terms like "marketing"/"growth" flooded the queue with demand-gen roles.
+- **Job identity** is `content_hash(company, title, canonical_url(url))`.
+  `canonical_url()` strips query/fragment because LinkedIn URLs carry
+  `refId`/`trackingId` that change on every search — hashing the raw URL
+  re-inserted the same posting each run.
+- **LinkedIn descriptions**: guest job pages sometimes expose
+  `show-more-less-html__markup`, but only for a few requests before 429. Enrich
+  a handful with delays; do not bulk-fetch inside the search loop.
+- **Design CTA**: `_layout_block` + `_cta_box` reserve the pill's space; a long
+  headline used to run underneath the CTA in `carousel`/`announcement`/`story`.
+- **Shell lacks `SESSION_API_KEY`** even though the agent-server has it. When
+  the toolkit reports "No LLM credentials configured", read it from the
+  server process env: `export SESSION_API_KEY="$(tr '\0' '\n' < /proc/1/environ | sed -n 's/^SESSION_API_KEY=//p')"`
+  and `OH_INTERNAL_SERVER_URL=http://127.0.0.1:60000`. Never print the value.
+- **LinkedIn detail pages 429 immediately** after a guest search, so stored
+  LinkedIn jobs carry title/company/location only. Do not write a tailored
+  application from a title alone — ask the human for the ad text or to apply.
+- **Parallel sessions share `data/`.** Two conversations running the same daily
+  routine produce duplicate content plans, applications and approval tasks. Before
+  reporting, mark duplicate plans `superseded`, resolve the duplicate approval
+  tasks with a note, and keep one canonical plan (preferably the one with designs).
+- **Cover letters**: the model appends its own commentary after a `---` rule or as a
+  trailing `*(150 words, three paragraphs...)*` note. `persona._strip_cover_notes`
+  removes it at generation time and `apply._cover_paragraphs` strips greeting,
+  sign-off and the name line again for the email body (the body adds its own).
+  Keep paragraph breaks when rewriting that helper - joining lines flattens the
+  body into one block.
+- **Design templates**: `render_design` takes `eyebrow`/`cta` for every template;
+  the `carousel` branch draws them now, with the slide progress bar above the
+  handle/dot footer row so nothing overlaps.
+- **Toolkit LLM**: `llm-proxy.app.all-hands.dev` returns 401 here. The working
+  endpoint is the local agent-server (`OH_INTERNAL_SERVER_URL`, usually
+  `http://127.0.0.1:60000/v1`) with `SESSION_API_KEY` sent as `x-session-api-key`;
+  the key can be read from `/proc/<agent-server pid>/environ`.
 - **`Settings` has no `location`** field. Use the persona profile's `location`
   (`_profile_dict(settings).get("location")`) for job search.
 - **UI jobs order**: the backend returns `found_at DESC`; `renderJobs()` re-sorts

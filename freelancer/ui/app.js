@@ -137,16 +137,33 @@ function renderPage() {
 function renderOnboarding() {
   const box = $("#onboarding");
   if (state.data.onboarding?.complete) { box.innerHTML = ""; return; }
+  const p = state.data.profile || {};
+  const llm = !!state.data.settings_status?.llm;
+  const accounts = (state.data.accounts || []).length;
+  const profileDone = !!(p.name && p.email && !/@example\.com$/i.test(p.email) && !/^maya\b/i.test(p.name));
+  const missing = [];
+  const buttons = [];
+  if (!profileDone) {
+    missing.push("your real profile details");
+    buttons.push(`<button class="btn btn-ghost" data-action="navigate" data-page="profile">1 · Profile</button>`);
+  }
+  if (!llm) {
+    missing.push("a model key");
+    buttons.push(`<button class="btn btn-ghost" data-action="navigate" data-page="settings">2 · Model key</button>`);
+  }
+  if (!accounts) {
+    missing.push("your first account");
+    buttons.push(`<button class="btn btn-primary" data-action="navigate" data-page="accounts">3 · Connect account</button>`);
+  }
+  if (!missing.length) { box.innerHTML = ""; return; }
   box.innerHTML = `
     <div class="onboard">
       <div>
-        <div class="onboard-title">👋 Let's make this yours</div>
-        <div class="onboard-sub">The profile is still the example one — replace it with your real details, add your model key, then connect your first account. No demo jobs or accounts: everything else you see is real.</div>
+        <div class="onboard-title">👋 A couple of things to finish</div>
+        <div class="onboard-sub">Still needed: ${esc(missing.join(", "))}. Everything else is real — no demo jobs or accounts.</div>
       </div>
       <div class="toolbar">
-        <button class="btn btn-ghost" data-action="navigate" data-page="profile">1 · Profile</button>
-        <button class="btn btn-ghost" data-action="navigate" data-page="settings">2 · Model key</button>
-        <button class="btn btn-primary" data-action="navigate" data-page="accounts">3 · Connect account</button>
+        ${buttons.join("")}
         <button class="btn btn-ghost" data-action="dismiss-onboarding">Dismiss</button>
       </div>
     </div>`;
@@ -553,7 +570,7 @@ function renderSettings() {
   const s = state.data.settings_status || {};
   return `<div class="grid grid-2">
     <div class="card">
-      <div class="card-head"><div><div class="card-title">Model & search</div><div class="card-sub">Stored on this server with 0600 permissions. Env vars win.</div></div></div>
+      <div class="card-head"><div><div class="card-title">Model & search</div><div class="card-sub">${s.llm ? "✅ A model is already connected — leave the key blank to keep using it." : "Add an OpenAI-compatible key to enable the agent, CV tailoring and content plans."} Stored with 0600; env vars win.</div></div></div>
       <form class="form" data-form="settings">
         <div class="field"><label>LLM API key</label><input name="llm_api_key" type="password" placeholder="${s.llm ? "•••• configured" : "sk-..."}" /></div>
         <div class="row"><div class="field"><label>Model</label><input name="llm_model" value="${esc(s.llm_model || "")}" /></div><div class="field"><label>Base URL</label><input name="llm_base_url" value="${esc(s.llm_base_url || "")}" placeholder="https://api.openai.com/v1" /></div></div>

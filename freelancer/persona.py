@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any
 
@@ -51,7 +52,9 @@ class Persona(BaseModel):
 
 
 def load_persona(persona_dir: str | Path) -> Persona:
-    path = Path(persona_dir) / "profile.yaml"
+    path = Path(persona_dir)
+    if path.is_dir():
+        path = path / "profile.yaml"
     if not path.exists():
         raise FileNotFoundError(f"Persona profile not found: {path}")
     data = yaml.safe_load(path.read_text()) or {}
@@ -157,7 +160,21 @@ social media roles. Follow the voice guide exactly. Max 180 words, 3 short
 paragraphs: (1) why this role and company, (2) the most relevant proof with
 real numbers from the CV, (3) a clear next step. No invented facts. Output
 plain text only, starting with a greeting and ending with the candidate's name.
+Never add commentary, word counts, notes or explanations about the letter.
 """
+
+
+_COVER_COMMENTARY_RE = re.compile(r"\n+-{3,}[ \t]*\n.*$", re.S)
+_COVER_NOTE_RE = re.compile(r"^[*_]{0,2}\(.*\)[*_]{0,2}$", re.S)
+
+
+def _strip_cover_notes(text: str) -> str:
+    """Drop trailing notes the model likes to append after the signature."""
+    text = _COVER_COMMENTARY_RE.sub("", text or "").strip()
+    paragraphs = [p.strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
+    while paragraphs and _COVER_NOTE_RE.match(paragraphs[-1]):
+        paragraphs.pop()
+    return "\n\n".join(paragraphs).strip()
 
 
 def write_cover_letter(llm: LLMClient, persona: Persona, voice: str, job: Job) -> str:
@@ -166,4 +183,5 @@ def write_cover_letter(llm: LLMClient, persona: Persona, voice: str, job: Job) -
         f"## Job\nTitle: {job.title}\nCompany: {job.company}\nDescription:\n{job.description}\n\n"
         "Write the cover letter."
     )
-    return llm.complete(COVER_LETTER_SYSTEM, user, temperature=0.5, max_tokens=600).strip()
+    text = llm.complete(COVER_LETTER_SYSTEM, user, temperature=0.5, max_tokens=600).strip()
+    return _strip_cover_notes(text)

@@ -56,7 +56,7 @@ def _status_updates(classification: EmailClassification) -> tuple[ApplicationSta
 
 
 def triage_email(llm: LLMClient, settings: Settings, email: EmailMessage) -> dict[str, Any]:
-    persona = load_persona(settings.persona_dir)
+    persona = load_persona(settings.profile_path)
     voice = load_voice(settings.persona_dir)
     user = (
         f"## Freelancer\nName: {persona.name}\nHeadline: {persona.headline}\n"
