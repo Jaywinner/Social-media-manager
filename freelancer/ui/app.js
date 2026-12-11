@@ -700,8 +700,16 @@ async function handleForm(name, form) {
       break;
     }
     case "search-jobs": {
-      await api("/api/jobs/search", { method: "POST", body: { queries: data.queries } });
-      toast("Search started", "success"); loadState();
+      const btn = document.querySelector('[data-form="search-jobs"] button');
+      if (btn) { btn.disabled = true; btn.textContent = "Searching…"; }
+      toast("Searching live job boards — this can take a few seconds…");
+      try {
+        const r = await api("/api/jobs/search", { method: "POST", body: { queries: data.queries } });
+        toast(`Found ${r.found} roles · ${r.added} new`, "success");
+        loadState();
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "Search"; }
+      }
       break;
     }
     default: console.warn("unknown form", name);
