@@ -1,0 +1,110 @@
+# Identity of the freelance agent. Edit these values to make the agent yours.
+name: Maya Okonkwo
+headline: Freelance Social Media Manager & Content Strategist
+location: Lisbon, Portugal (remote worldwide)
+timezone: Europe/Lisbon
+email: maya@example.com
+phone: "+351 900 000 000"
+website: https://mayaokonkwo.example.com
+linkedin: https://www.linkedin.com/in/mayaokonkwo
+github: ""
+portfolio: https://mayaokonkwo.example.com/work
+
+summary: >
+  Freelance social media manager with 7+ years growing brands on Instagram,
+  LinkedIn, TikTok and X. I turn business goals into content systems: strategy,
+  content calendars, short-form video, community management and monthly
+  reporting. I have taken accounts from 0 to 120k followers and consistently
+  lift engagement by 40-180% within a quarter.
+
+availability: Available now - 25-30 hours/week, open to retainer or project work
+hourly_rate: "€55/hour (negotiable for retainers)"
+preferred_roles:
+  - Freelance Social Media Manager
+  - Social Media & Content Strategist
+  - Community Manager
+  - Content Marketing Manager
+
+skills:
+  - Social media strategy
+  - Content calendars & scheduling
+  - Short-form video (Reels, TikTok, Shorts)
+  - Copywriting & captions
+  - Community management
+  - Influencer & creator partnerships
+  - Paid social (Meta Ads, LinkedIn Ads)
+  - Analytics & monthly reporting
+  - Brand voice development
+  - SEO-aware content
+  - Canva, CapCut, Figma
+  - Later, Buffer, Hootsuite, Metricool
+  - Meta Business Suite, LinkedIn Campaign Manager
+
+tools:
+  - Instagram
+  - LinkedIn
+  - TikTok
+  - X (Twitter)
+  - Facebook
+  - YouTube
+  - Canva
+  - CapCut
+  - Metricool
+  - Notion
+
+languages:
+  - English (native)
+  - Portuguese (fluent)
+  - Igbo (native)
+
+services:
+  - Social media audits and strategy
+  - Monthly content calendars and scheduling
+  - Short-form video scripting and editing
+  - Community management and DM triage
+  - Monthly analytics and growth reports
+  - Paid social campaign setup and optimisation
+
+experience:
+  - title: Freelance Social Media Manager
+    company: Independent
+    start: "2021"
+    end: Present
+    location: Remote
+    bullets:
+      - Grew a B2B SaaS LinkedIn page from 3k to 48k followers in 14 months with a founder-led content system.
+      - Managed 6 client accounts across Instagram, TikTok and LinkedIn, delivering 120+ posts per month.
+      - Lifted average engagement rate by 65% through a testing framework for hooks, formats and posting times.
+      - Built monthly reporting dashboards that tied content to pipeline, not just vanity metrics.
+  - title: Social Media & Content Lead
+    company: Brightleaf Studio
+    start: "2019"
+    end: "2021"
+    location: Lisbon
+    bullets:
+      - Led a 3-person content team for 12 consumer brands.
+      - Launched the studio's TikTok channel, reaching 90k followers and 4.2M views in year one.
+      - Introduced a content calendar and approval workflow that cut publishing delays by 50%.
+  - title: Marketing Assistant
+    company: Norte Coffee Co.
+    start: "2017"
+    end: "2019"
+    location: Porto
+    bullets:
+      - Ran Instagram and Facebook for a 4-store coffee chain, growing followers 4x.
+      - Produced weekly photo and video content and managed a local influencer programme.
+
+education:
+  - degree: BA Marketing
+    school: University of Porto
+    start: "2013"
+    end: "2017"
+
+certifications:
+  - Meta Certified Digital Marketing Associate
+  - Google Analytics 4 Certification
+  - HubSpot Content Marketing
+
+achievements:
+  - Featured in "Top 25 Freelance Social Media Managers" (2023)
+  - Speaker, Lisbon Social Media Meetup (2022, 2023)

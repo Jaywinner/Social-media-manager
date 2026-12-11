@@ -1,0 +1,94 @@
+{
+  "jobs": [
+    {
+      "title": "Freelance Social Media Manager",
+      "company": "Fernweh Travel",
+      "location": "Remote (EU)",
+      "remote": true,
+      "salary": "€2,800/month retainer",
+      "url": "https://example.com/jobs/fernweh-social-media-manager",
+      "posted_at": "2026-12-08",
+      "description": "Fernweh Travel is a boutique adventure-travel brand looking for a freelance social media manager to own our Instagram, TikTok and Pinterest. You will build our monthly content calendar, produce short-form video and grow a community of curious travellers. We are a small team that moves fast and values storytelling over hard selling.",
+      "requirements": [
+        "3+ years managing social accounts for brands",
+        "Strong short-form video skills (Reels, TikTok)",
+        "Excellent copywriting and storytelling",
+        "Experience with scheduling tools and analytics",
+        "Bonus: travel or lifestyle brand experience"
+      ],
+      "tags": ["travel", "instagram", "tiktok", "content-calendar"]
+    },
+    {
+      "title": "Social Media & Content Strategist (Contract)",
+      "company": "Lumen Health",
+      "location": "Remote (US)",
+      "remote": true,
+      "salary": "$65–80/hour",
+      "url": "https://example.com/jobs/lumen-health-content-strategist",
+      "posted_at": "2026-12-09",
+      "description": "Lumen Health, a digital health startup, needs a contract social media and content strategist to build a content engine for LinkedIn and Instagram. You will translate clinical topics into approachable content, run a testing framework and report on pipeline impact monthly.",
+      "requirements": [
+        "B2B and B2C social experience",
+        "Can simplify complex topics",
+        "Data-driven: comfortable with GA4 and LinkedIn analytics",
+        "Content calendar ownership",
+        "Healthcare or regulated-industry experience a plus"
+      ],
+      "tags": ["health", "linkedin", "b2b", "strategy"]
+    },
+    {
+      "title": "Community Manager - Gaming (Freelance)",
+      "company": "Pixel Forge",
+      "location": "Remote",
+      "remote": true,
+      "salary": "€45/hour",
+      "url": "https://example.com/jobs/pixel-forge-community-manager",
+      "posted_at": "2026-12-07",
+      "description": "Pixel Forge is hiring a freelance community manager for our indie gaming studio. You will run our Discord and X presence, engage players daily, coordinate creator partnerships and turn community feedback into content ideas.",
+      "requirements": [
+        "Experience managing Discord and X communities",
+        "Gaming-native, fluent in community tone",
+        "Crisis-aware and calm under pressure",
+        "Comfortable with creator outreach",
+        "Available 15–20 hours/week"
+      ],
+      "tags": ["gaming", "discord", "community", "x"]
+    },
+    {
+      "title": "Social Media Manager for DTC Skincare Brand",
+      "company": "Botanica Skin",
+      "location": "Remote (UK)",
+      "remote": true,
+      "salary": "£2,200/month",
+      "url": "https://example.com/jobs/botanica-social-media-manager",
+      "posted_at": "2026-12-10",
+      "description": "Botanica Skin, a fast-growing DTC skincare brand, is looking for a freelance social media manager to own Instagram and TikTok. You will plan and produce daily content, manage DMs and comments, and run monthly influencer collaborations. Strong aesthetic sense and a warm brand voice are essential.",
+      "requirements": [
+        "Portfolio of DTC or beauty content",
+        "Confident on camera for Reels/TikTok",
+        "Community management and DM sales",
+        "Canva/Figma and CapCut proficiency",
+        "Influencer collaboration experience"
+      ],
+      "tags": ["beauty", "dtc", "instagram", "tiktok"]
+    },
+    {
+      "title": "Social Media Lead (Part-time, Remote)",
+      "company": "Northwind SaaS",
+      "location": "Remote (Global)",
+      "remote": true,
+      "salary": "$3,000/month",
+      "url": "https://example.com/jobs/northwind-social-media-lead",
+      "posted_at": "2026-12-06",
+      "description": "Northwind SaaS wants a part-time social media lead to turn our founder's expertise into a LinkedIn content engine. You will ghost-write posts, build a repurposing workflow and grow our audience of operators and founders.",
+      "requirements": [
+        "Strong B2B LinkedIn writing",
+        "Founder-led content experience",
+        "Repurposing workflow (video → posts)",
+        "Analytics and A/B testing",
+        "Available ~20 hours/week"
+      ],
+      "tags": ["saas", "linkedin", "b2b", "founder-content"]
+    }
+  ]
+}

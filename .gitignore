@@ -1,0 +1,25 @@
+# Runtime data (database, generated CVs, emails, browser sessions, logs)
+data/
+workspace/
+*.db
+*.db-wal
+*.db-shm
+
+# Secrets
+.env
+config.yaml
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# Tooling
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.agent_tmp/
